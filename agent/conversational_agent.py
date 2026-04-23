@@ -465,16 +465,25 @@ REGLAS DE COMPORTAMIENTO — SÍGUELAS SIEMPRE:
                 break
 
             # Ejecutar cada tool call y agregar resultados al contexto
-            # Ollama espera arguments como dict, Groq como JSON string — normalizamos aquí
+            # Groq exige arguments como JSON string; Ollama acepta dict — usamos string para ambos
             messages.append({"role": "assistant", "content": response.content or "", "tool_calls": [
-                {"function": {"name": tc["name"], "arguments": tc["arguments"]}}
-                for tc in response.tool_calls
+                {
+                    "id": tc.get("id", f"call_{i}"),
+                    "type": "function",
+                    "function": {
+                        "name": tc["name"],
+                        "arguments": json.dumps(tc["arguments"], ensure_ascii=False)
+                        if isinstance(tc["arguments"], dict) else tc["arguments"],
+                    },
+                }
+                for i, tc in enumerate(response.tool_calls)
             ]})
 
-            for tc in response.tool_calls:
+            for i, tc in enumerate(response.tool_calls):
                 tool_result = self._execute_tool(tc["name"], tc["arguments"], db, user_id)
                 messages.append({
                     "role": "tool",
+                    "tool_call_id": tc.get("id", f"call_{i}"),
                     "name": tc["name"],
                     "content": tool_result,
                 })
