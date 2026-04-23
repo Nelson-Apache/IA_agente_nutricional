@@ -1,0 +1,24 @@
+# Despliegue en Render (free tier)
+# https://render.com → New + → Blueprint → conecta tu repo de GitHub
+services:
+  - type: web
+    name: nutribot-dietas
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py serve
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nutribot-db
+          property: connectionString
+      - key: LLM_BACKEND
+        value: groq
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false
+
+databases:
+  - name: nutribot-db
+    plan: free

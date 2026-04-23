@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriBot — Chat</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="chat-page">
+
+  <div class="app-layout">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-icon-sm">🥑</div>
+        <div>
+          <h2>NutriBot</h2>
+          <span class="llm-badge {% if llm_available %}badge-online{% else %}badge-offline{% endif %}">
+            {% if llm_available %}● IA activa{% else %}● Modo básico{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="user-card">
+        <div class="user-avatar">{{ user.name[0].upper() }}</div>
+        <div class="user-info">
+          <strong>{{ user.name }}</strong>
+          <span>{{ user.goal | capitalize }} peso</span>
+        </div>
+        <a href="/logout" class="logout-btn" title="Cerrar sesión">⏏</a>
+      </div>
+
+      <div class="stats-section">
+        <h3>Progreso de hoy</h3>
+
+        <div class="stat-item">
+          <div class="stat-label">
+            <span>Calorías</span>
+            <span id="cal-text">— / {{ user.daily_calories | int }} kcal</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill cal-fill" id="cal-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-label">
+            <span>Proteína</span>
+            <span id="prot-text">— / {{ user.protein_g | int }}g</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill prot-fill" id="prot-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="stat-meta" id="meals-meta">Cargando...</div>
+      </div>
+
+      <div class="quick-actions">
+        <h3>Acciones rápidas</h3>
+        <button class="quick-btn" onclick="sendQuick('¿Cómo voy hoy con mi dieta?')">📊 Ver progreso</button>
+        <button class="quick-btn" onclick="sendQuick('¿Qué me conviene comer ahora?')">💡 ¿Qué comer?</button>
+        <button class="quick-btn" onclick="sendQuick('Muéstrame mis objetivos nutricionales del día')">🎯 Mis objetivos</button>
+        <button class="quick-btn" onclick="clearChat()">🗑 Limpiar chat</button>
+      </div>
+
+      <div class="sidebar-footer">
+        <small>{{ llm_backend }}</small>
+      </div>
+    </aside>
+
+    <!-- ── Chat principal ──────────────────────────────────────── -->
+    <main class="chat-main">
+      <div class="chat-header">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">☰</button>
+        <div class="chat-header-info">
+          <h3>NutriBot</h3>
+          <span>Tu nutricionista personal con IA</span>
+        </div>
+      </div>
+
+      <div class="messages-container" id="messages">
+        <!-- Mensaje de bienvenida -->
+        <div class="message bot-message">
+          <div class="message-avatar">🥑</div>
+          <div class="message-content">
+            <div class="message-bubble">
+              ¡Hola, <strong>{{ user.name }}</strong>! 👋 Soy NutriBot, tu asistente de nutrición.<br><br>
+              Puedo ayudarte a:
+              <ul>
+                <li>📋 <strong>Registrar</strong> lo que comiste</li>
+                <li>🗓 <strong>Crear un plan</strong> con lo que tienes en casa</li>
+                <li>📊 <strong>Revisar</strong> tu progreso del día</li>
+                <li>🥗 <strong>Responder</strong> preguntas de nutrición</li>
+              </ul>
+              ¿Por dónde empezamos?
+            </div>
+            <div class="message-time">Ahora</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-input-area">
+        <div class="typing-indicator" id="typing" style="display:none">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="input-row">
+          <textarea
+            id="msg-input"
+            placeholder="Escribe aquí... Ej: 'Almorcé arroz con pollo' o 'Arma una dieta mediterránea con lo que tengo'"
+            rows="1"
+            onkeydown="handleKey(event)"
+            oninput="autoResize(this)"
+          ></textarea>
+          <button class="send-btn" onclick="sendMessage()" id="send-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <div class="input-hint">Enter para enviar · Shift+Enter para nueva línea</div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/chat.js"></script>
+  <script>
+    // Cargar stats al abrir
+    loadSummary();
+    setInterval(loadSummary, 30000); // actualizar cada 30s
+  </script>
+</body>
+</html>

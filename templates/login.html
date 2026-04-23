@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriBot — Iniciar sesión</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="auth-page">
+
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="brand-icon">🥑</div>
+      <h1>NutriBot</h1>
+      <p>Tu asistente de dietas inteligente</p>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <!-- ── Formulario de login ── -->
+    <div class="card" id="login-card" {% if show_register %}style="display:none"{% endif %}>
+      <h2>Bienvenido</h2>
+      <p class="card-subtitle">Escribe tu nombre para continuar</p>
+      <form method="post" action="/login">
+        <input type="hidden" name="action" value="login">
+        <div class="form-group">
+          <label>Tu nombre</label>
+          <input type="text" name="name" placeholder="Ej: Carlos" required
+                 value="{{ prefill_name or '' }}" autofocus>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar →</button>
+      </form>
+      <div class="auth-divider"><span>¿Primera vez?</span></div>
+      <button class="btn btn-ghost btn-block" onclick="showRegister()">Crear cuenta nueva</button>
+    </div>
+
+    <!-- ── Formulario de registro ── -->
+    <div class="card" id="register-card" {% if not show_register %}style="display:none"{% endif %}>
+      <h2>Crear cuenta</h2>
+      <p class="card-subtitle">Cuéntanos sobre ti para calcular tu plan</p>
+      <form method="post" action="/login">
+        <input type="hidden" name="action" value="register">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre *</label>
+            <input type="text" name="name" placeholder="Tu nombre" required
+                   value="{{ prefill_name or '' }}">
+          </div>
+          <div class="form-group">
+            <label>Sexo</label>
+            <select name="sex">
+              <option value="male">Masculino</option>
+              <option value="female">Femenino</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Edad *</label>
+            <input type="number" name="age" placeholder="25" min="10" max="100" required>
+          </div>
+          <div class="form-group">
+            <label>Peso (kg) *</label>
+            <input type="number" name="weight_kg" placeholder="70" step="0.1" min="30" required>
+          </div>
+          <div class="form-group">
+            <label>Altura (cm) *</label>
+            <input type="number" name="height_cm" placeholder="170" min="100" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Objetivo</label>
+            <select name="goal">
+              <option value="perder">Perder peso</option>
+              <option value="mantener" selected>Mantener peso</option>
+              <option value="ganar">Ganar músculo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Actividad física</label>
+            <select name="activity_level">
+              <option value="sedentario">Sedentario</option>
+              <option value="ligero">Ligero</option>
+              <option value="moderado" selected>Moderado</option>
+              <option value="activo">Activo</option>
+              <option value="muy_activo">Muy activo</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Crear mi plan →</button>
+      </form>
+      <div class="auth-divider"><span>¿Ya tienes cuenta?</span></div>
+      <button class="btn btn-ghost btn-block" onclick="showLogin()">Iniciar sesión</button>
+    </div>
+
+    <p class="auth-footer">100% gratuito · Open source · Privado</p>
+  </div>
+
+  <script>
+    function showRegister() {
+      document.getElementById('login-card').style.display = 'none';
+      document.getElementById('register-card').style.display = 'block';
+      document.querySelector('#register-card input[name="name"]').focus();
+    }
+    function showLogin() {
+      document.getElementById('register-card').style.display = 'none';
+      document.getElementById('login-card').style.display = 'block';
+      document.querySelector('#login-card input[name="name"]').focus();
+    }
+    {% if show_register %}showRegister();{% endif %}
+  </script>
+</body>
+</html>
